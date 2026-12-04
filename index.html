@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="เที่ยวจีนไม่ง้อล่าม">
+<meta name="application-name" content="เที่ยวจีนไม่ง้อล่าม">
+<title>เที่ยวจีนไม่ง้อล่าม</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background-color: #f4f6f9;
+    color: #0f172a;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .zh-font { font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  @keyframes popScale {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+  }
+  .star-pop { animation: popScale 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+</style>
+</head>
+<body class="pb-24 select-none antialiased">
+
+  <!-- Modern Clean Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-30 shadow-[0_1px_12px_rgba(15,23,42,0.03)]">
+    <div class="max-w-xl mx-auto px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand & Auto-Cache Status -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <span class="zh-font text-lg font-black">中</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-extrabold text-slate-900 tracking-tight">เที่ยวจีนไม่ง้อล่าม</h1>
+              <span id="offlineStatus" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                <span id="offlineDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="offlineStatusText">v3.1 · Auto-Save</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500">ภาษาพูดจริงในจีนแผ่นดินใหญ่ · ตัวจีน + Pinyin</p>
+          </div>
+        </div>
+
+        <!-- Consolidated Minimal Icon Actions: Install + Share -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="handleInstallClick()" title="ติดตั้งแอป / สร้างทางลัดบนหน้าจอ" aria-label="ติดตั้งแอป"
+            class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white flex items-center justify-center transition shadow-xs">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+          <button onclick="shareCurrentView()" title="แชร์หรือคัดลอกส่งต่อ" aria-label="แชร์"
+            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Storage Info Banner (Shown only if opened in sandboxed file viewer) -->
+      <div id="storageWarningBanner" class="hidden mt-2 bg-sky-50 border border-sky-200/80 text-sky-900 text-[11px] px-3 py-1.5 rounded-xl flex items-center justify-between gap-2">
+        <span>💡 เปิดจากไฟล์ในเครื่อง: ระบบซิงค์รายการโปรดไว้ใน URL อัตโนมัติแล้ว (กดสร้างทางลัดเพื่อพกพา)</span>
+        <button onclick="this.parentElement.classList.add('hidden')" class="font-bold text-sky-900 px-1">✕</button>
+      </div>
+
+      <!-- Search & Quick Controls (Shown only in Phrase Tabs) -->
+      <div id="phraseSearchArea" class="mt-3">
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input id="searchInput" type="text" placeholder="ค้นหาไทย, จีน, Pinyin (เช่น ฮาลาล, ชานม, เกท)..."
+              class="w-full pl-9 pr-9 py-2.5 rounded-xl text-sm bg-slate-100/90 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition">
+            <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+            <button id="clearSearchBtn" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden absolute right-2 top-1.5 w-7 h-7 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 text-xs font-bold flex items-center justify-center transition">✕</button>
+          </div>
+          <button id="favFilterBtn" onclick="toggleFavFilter()" title="แสดงเฉพาะรายการโปรด"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition flex items-center gap-1.5 shrink-0">
+            <span id="favFilterIcon" class="text-sm leading-none">☆</span>
+            <span id="favCountText">0</span>
+          </button>
+          <button id="speedBtn" onclick="toggleSpeechSpeed()" title="สลับความเร็วเสียงพูด"
+            class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition shrink-0">
+            <span id="speedLabel">1.0x</span>
+          </button>
+        </div>
+
+        <!-- Clean Horizontal Sub-filters -->
+        <div id="subFilterContainer" class="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-xl mx-auto px-4 pt-4">
+    <!-- Section 1: Phrase Cards List -->
+    <div id="phrasesView">
+      <div id="cardsContainer" class="space-y-3"></div>
+    </div>
+
+    <!-- Section 2: Camera Translator & Offline Visual Matcher -->
+    <div id="cameraView" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">📷 กล้องส่องป้าย & แปลภาษา</h2>
+            <p class="text-[11px] text-slate-500">ถ่ายรูปป้าย/เมนูเพื่อบันทึก หรือส่งต่อไปยัง Google / Baidu Translate</p>
+          </div>
+          <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">Live & Photo</span>
+        </div>
+
+        <!-- Camera Preview / Captured Photo Frame -->
+        <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-200">
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          <img id="capturedImage" alt="Captured sign" class="w-full h-full object-contain hidden bg-slate-950">
+          <canvas id="captureCanvas" class="hidden"></canvas>
+
+          <!-- Empty State Placeholder -->
+          <div id="cameraPlaceholder" class="text-center p-6 text-slate-300">
+            <p class="text-3xl mb-2">📸</p>
+            <p class="text-xs font-bold text-white">เปิดกล้องเพื่อส่องเมนูอาหารหรือป้ายภาษาจีน</p>
+            <p class="text-[11px] text-slate-400 mt-1">หรือเลือกรูปภาพจากคลังภาพในเครื่อง</p>
+          </div>
+
+          <!-- Guide Frame Overlay when Camera Active -->
+          <div id="cameraGuide" class="hidden absolute inset-5 border-2 border-dashed border-white/60 rounded-xl pointer-events-none flex items-end justify-center pb-2">
+            <span class="text-[10px] bg-black/60 text-white px-2.5 py-0.5 rounded-full">วางตัวอักษรจีนให้อยู่ในกรอบ</span>
+          </div>
+        </div>
+
+        <!-- Camera Action Buttons -->
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button id="toggleCamBtn" onclick="toggleCamera()" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold py-3 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+            <span>🎥</span> <span id="toggleCamText">เปิดกล้อง</span>
+          </button>
+          <label class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs font-bold py-3 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🖼️</span> <span>เลือกรูปในเครื่อง</span>
+            <input id="photoUploadInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+          </label>
+        </div>
+
+        <!-- Capture / Save / Retake Controls -->
+        <div id="captureControls" class="hidden mt-2 grid grid-cols-2 gap-2">
+          <button id="snapPhotoBtn" onclick="capturePhoto()" class="col-span-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-extrabold py-3 rounded-xl transition flex items-center justify-center gap-1.5">
+            <span>📸</span> <span>ถ่ายภาพนี้เก็บไว้</span>
+          </button>
+        </div>
+
+        <div id="postCaptureControls" class="hidden mt-2 grid grid-cols-2 gap-2">
+          <button onclick="downloadCapturedPhoto()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1">
+            <span>💾</span> <span>บันทึกรูปลงเครื่อง</span>
+          </button>
+          <button onclick="resetCameraState()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1">
+            <span>🔄</span> <span>ถ่ายใหม่</span>
+          </button>
+        </div>
+
+        <!-- Direct Bridge to External Image Translators -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <p class="text-[11px] font-bold text-slate-600 mb-2">แปลรูปถ่ายทันทีผ่านแอปแปลภาษา (อัปโหลดรูปที่บันทึกได้เลย):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="https://translate.google.com/?sl=zh-CN&tl=th&op=images" target="_blank" rel="noopener noreferrer"
+              class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200/70 text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+              <span>🌐</span> <span>Google Translate</span>
+            </a>
+            <a href="https://fanyi.baidu.com/" target="_blank" rel="noopener noreferrer"
+              class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/70 text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+              <span>🇨🇳</span> <span>Baidu Translate</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline Visual Sign Matcher (Zero-Internet Safety Check) -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900">👁️ เทียบตัวอักษรบนป้ายแบบออฟไลน์ (แตะเพื่อขยาย)</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="openFullscreenModal('ป้ายฮาลาล (ปลอดภัย)', 'อาหารฮาลาล / ร้านอิสลาม', '清真', 'Qīngzhēn')"
+            class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/70 text-left hover:bg-emerald-100/70 transition">
+            <div class="flex items-center justify-between">
+              <span class="zh-font text-xl font-black text-emerald-900">清真</span>
+              <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.5 rounded">✓ ฮาลาล</span>
+            </div>
+            <p class="text-[11px] text-emerald-800 font-semibold mt-1">Qīngzhēn · ร้านฮาลาล</p>
+          </button>
+
+          <button onclick="openFullscreenModal('คำเตือนส่วนผสม (เลี่ยง)', 'เนื้อหมู (ห้ามทาน)', '猪肉', 'Zhūròu')"
+            class="p-3 rounded-xl bg-rose-50/80 border border-rose-200/70 text-left hover:bg-rose-100/70 transition">
+            <div class="flex items-center justify-between">
+              <span class="zh-font text-xl font-black text-rose-900">猪肉</span>
+              <span class="text-[10px] font-bold text-rose-700 bg-white px-1.5 py-0.5 rounded">✕ หมู</span>
+            </div>
+            <p class="text-[11px] text-rose-800 font-semibold mt-1">Zhūròu · เนื้อหมู</p>
+          </button>
+
+          <button onclick="openFullscreenModal('คำเตือนส่วนผสม (เลี่ยง)', 'น้ำมันหมู (ห้ามทาน)', '猪油', 'Zhūyóu')"
+            class="p-3 rounded-xl bg-rose-50/80 border border-rose-200/70 text-left hover:bg-rose-100/70 transition">
+            <div class="flex items-center justify-between">
+              <span class="zh-font text-xl font-black text-rose-900">猪油</span>
+              <span class="text-[10px] font-bold text-rose-700 bg-white px-1.5 py-0.5 rounded">✕ น้ำมันหมู</span>
+            </div>
+            <p class="text-[11px] text-rose-800 font-semibold mt-1">Zhūyóu · น้ำมันหมู</p>
+          </button>
+
+          <button onclick="openFullscreenModal('คำเตือนส่วนผสม (เลี่ยง)', 'แอลกอฮอล์ / เหล้าปรุงอาหาร', '酒 / 料酒', 'Jiǔ / Liàojiǔ')"
+            class="p-3 rounded-xl bg-rose-50/80 border border-rose-200/70 text-left hover:bg-rose-100/70 transition">
+            <div class="flex items-center justify-between">
+              <span class="zh-font text-xl font-black text-rose-900">酒 / 料酒</span>
+              <span class="text-[10px] font-bold text-rose-700 bg-white px-1.5 py-0.5 rounded">✕ เหล้า</span>
+            </div>
+            <p class="text-[11px] text-rose-800 font-semibold mt-1">Jiǔ · เหล้า/แอลกอฮอล์</p>
+          </button>
+
+          <button onclick="openFullscreenModal('ป้ายสถานที่ทั่วไป', 'ห้องน้ำ / สุขา', '洗手间 / 卫生间', 'Xǐshǒujiān')"
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-left hover:bg-slate-100 transition">
+            <div class="flex items-center justify-between">
+              <span class="zh-font text-lg font-black text-slate-900">洗手间</span>
+              <span class="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded">🚻 ป้าย</span>
+            </div>
+            <p class="text-[11px] text-slate-600 font-semibold mt-1">Xǐshǒujiān · ห้องน้ำ</p>
+          </button>
+
+          <button onclick="openFullscreenModal('ป้ายสถานที่ทั่วไป', 'ทางออก (สถานี/สนามบิน)', '出口', 'Chūkǒu')"
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-left hover:bg-slate-100 transition">
+            <div class="flex items-center justify-between">
+              <span class="zh-font text-lg font-black text-slate-900">出口</span>
+              <span class="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded">🚪 ป้าย</span>
+            </div>
+            <p class="text-[11px] text-slate-600 font-semibold mt-1">Chūkǒu · ทางออก</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- One-Thumb Bottom Tab Bar (5 Main Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-30 safe-bottom">
+    <div class="max-w-xl mx-auto grid grid-cols-5 py-1.5 px-1 text-[10px] font-bold">
+      <button onclick="switchMainTab('halal_mosque')" id="tab-halal_mosque" class="flex flex-col items-center justify-center py-1 rounded-xl text-emerald-700 bg-emerald-50/80 transition">
+        <span class="text-lg leading-none mb-1">🕌</span>
+        <span>ฮาลาล/มัสยิด</span>
+      </button>
+      <button onclick="switchMainTab('cafe_food')" id="tab-cafe_food" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none mb-1">🧋</span>
+        <span>คาเฟ่/กิน</span>
+      </button>
+      <button onclick="switchMainTab('travel_stay')" id="tab-travel_stay" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none mb-1">🚄</span>
+        <span>เดินทาง/ที่พัก</span>
+      </button>
+      <button onclick="switchMainTab('shop_general')" id="tab-shop_general" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none mb-1">🛍️</span>
+        <span>ช้อป/ทั่วไป</span>
+      </button>
+      <button onclick="switchMainTab('camera')" id="tab-camera" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none mb-1">📷</span>
+        <span>กล้องแปล</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Fullscreen Show-to-Local Modal -->
+  <div id="showModal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex-col items-center justify-center p-5 text-center backdrop-blur-xs" onclick="closeFullscreenModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl" onclick="event.stopPropagation()">
+      <span id="modalBadge" class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 mb-3">หมวดหมู่</span>
+      <p id="modalTh" class="text-slate-600 text-base font-semibold">ความหมายภาษาไทย</p>
+      <div id="modalZh" class="zh-font text-4xl sm:text-5xl font-black text-slate-900 leading-snug my-5 select-all">你好</div>
+      <p id="modalPy" class="text-slate-500 font-bold text-lg mb-6">Nǐ hǎo</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="speakModalText(1.0)" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold py-3 rounded-xl transition text-sm">
+          🔊 พูดปกติ
+        </button>
+        <button onclick="speakModalText(0.65)" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold py-3 rounded-xl transition text-sm">
+          🐢 พูดช้าๆ
+        </button>
+      </div>
+      <button onclick="closeFullscreenModal()" class="mt-2.5 w-full text-slate-400 hover:text-slate-700 font-bold py-2.5 text-xs transition">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- Install PWA Modal -->
+  <div id="installModal" class="fixed inset-0 bg-slate-950/85 z-50 hidden flex-col items-center justify-center p-5 backdrop-blur-xs" onclick="closeInstallModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <span class="zh-font text-xl font-black">中</span>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">ติดตั้งแอป "เที่ยวจีนไม่ง้อล่าม"</h3>
+          <p class="text-[11px] text-emerald-700 font-semibold">✓ ใช้งานออฟไลน์ 100% เมื่ออยู่ประเทศจีน</p>
+        </div>
+      </div>
+
+      <div id="nativeInstallBox" class="hidden mt-4">
+        <button onclick="triggerNativeInstall()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl text-xs transition">
+          📲 ติดตั้งลงหน้าจอทันที
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-2.5 text-xs text-slate-700">
+        <div class="bg-slate-50 p-3 rounded-2xl">
+          <p class="font-extrabold text-slate-900 mb-1">🍎 iPhone / iPad (Safari)</p>
+          <p class="text-slate-600 leading-relaxed">แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> → กด <strong>"เพิ่ม"</strong></p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-2xl">
+          <p class="font-extrabold text-slate-900 mb-1">🤖 Android (Chrome)</p>
+          <p class="text-slate-600 leading-relaxed">แตะเมนู <strong>จุดสามจุด (⋮)</strong> มุมขวาบน → เลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
+  <!-- Fullscreen Show-to-Local Modal (High Contrast for Outdoor Readability) -->
+  <div id="showModal" class="fixed inset-0 bg-slate-950/95 z-50 hidden flex-col items-center justify-center p-5 text-center backdrop-blur-xs" onclick="closeFullscreenModal()">
+    <div class="bg-white border-2 border-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl" onclick="event.stopPropagation()">
+      <span id="modalBadge" class="inline-block text-xs font-extrabold px-3.5 py-1 rounded-full bg-slate-900 text-white mb-3">หมวดหมู่</span>
+      <p id="modalTh" class="text-slate-700 text-base sm:text-lg font-bold">ความหมายภาษาไทย</p>
+      <div id="modalZh" class="zh-font text-4xl sm:text-5xl font-black text-black leading-snug my-5 py-3 px-2 bg-slate-50 rounded-2xl border border-slate-200 select-all">你好</div>
+      <p id="modalPy" class="text-slate-800 font-extrabold text-lg sm:text-xl mb-6">Nǐ hǎo</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="speakModalText(1.0)" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold py-3.5 rounded-xl transition text-sm">
+          🔊 พูดปกติ
+        </button>
+        <button onclick="speakModalText(0.65)" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-900 font-bold py-3.5 rounded-xl transition text-sm border border-slate-200">
+          🐢 พูดช้าๆ
+        </button>
+      </div>
+      <button onclick="closeFullscreenModal()" class="mt-3 w-full text-slate-500 hover:text-slate-900 font-bold py-2.5 text-xs transition">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- Install PWA Modal -->
+  <div id="installModal" class="fixed inset-0 bg-slate-950/85 z-50 hidden flex-col items-center justify-center p-5 backdrop-blur-xs" onclick="closeInstallModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <span class="zh-font text-2xl font-black">中</span>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">เที่ยวจีนไม่ง้อล่าม</h3>
+          <p class="text-[11px] text-emerald-700 font-semibold">✓ ตั้งชื่อและไอคอนแอปให้อัตโนมัติ · ใช้ออฟไลน์ได้</p>
+        </div>
+      </div>
+
+      <div id="nativeInstallBox" class="hidden mt-4">
+        <button onclick="triggerNativeInstall()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl text-xs transition">
+          📲 ติดตั้งลงหน้าจอทันที
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-2.5 text-xs text-slate-700">
+        <div class="bg-slate-50 p-3 rounded-2xl">
+          <p class="font-extrabold text-slate-900 mb-1">🍎 iPhone / iPad (Safari)</p>
+          <p class="text-slate-600 leading-relaxed">แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> ระบบจะใส่ชื่อ <strong>"เที่ยวจีนไม่ง้อล่าม"</strong> และไอคอนให้ทันที</p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-2xl">
+          <p class="font-extrabold text-slate-900 mb-1">🤖 Android (Chrome)</p>
+          <p class="text-slate-600 leading-relaxed">แตะเมนู <strong>จุดสามจุด (⋮)</strong> มุมขวาบน → เลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
+        </div>
+      </div>
+
+      <button onclick="closeInstallModal()" class="mt-4 w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">
+        เข้าใจแล้ว
+      </button>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap">
+    คัดลอกแล้ว
+  </div>
+
+<script>
+// ==========================================
+// 1. TAB CONFIGURATION & COLLOQUIAL PHRASE DATA
+// ==========================================
+const TAB_CONFIG = {
+  halal_mosque: {
+    label: '🕌 ฮาลาล & มัสยิด',
+    subFilters: [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'halal', label: 'อาหารฮาลาล' },
+      { id: 'mosque', label: 'มัสยิด & ละหมาด' }
+    ]
+  },
+  cafe_food: {
+    label: '🧋 คาเฟ่ & กิน',
+    subFilters: [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'cafe', label: 'คาเฟ่ & ชานม' },
+      { id: 'food', label: 'สั่งอาหาร' }
+    ]
+  },
+  travel_stay: {
+    label: '🚄 เดินทาง & ที่พัก',
+    subFilters: [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'airport', label: 'สนามบิน' },
+      { id: 'train_taxi', label: 'รถไฟ & DiDi' },
+      { id: 'hotel', label: 'โรงแรม & ถามทาง' }
+    ]
+  },
+  shop_general: {
+    label: '🛍️ ช้อป & ทั่วไป',
+    subFilters: [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'shop', label: 'ช้อปปิ้ง & จ่ายเงิน' },
+      { id: 'photo_wc', label: 'ถ่ายรูป & ห้องน้ำ' },
+      { id: 'survival', label: 'เอาตัวรอด & สี' }
+    ]
+  }
+};
+
+const PHRASES = [
+  // --- 1. HALAL & MOSQUE ---
+  { id: 'hm1', tab: 'halal_mosque', sub: 'halal', th: 'ขอโทษครับ/คะ ร้านนี้เป็นอาหารฮาลาลไหม?', zh: '请问这是清真餐厅吗？', py: 'Qǐngwèn zhè shì qīngzhēn cāntīng ma?', note: 'มองหาป้ายสีเขียวเขียนว่า 清真 (Qīngzhēn = ฮาลาล) หรือร้าน 兰州拉面 (ก๋วยเตี๋ยวเนื้อหลานโจว)' },
+  { id: 'hm2', tab: 'halal_mosque', sub: 'halal', th: 'ฉันเป็นมุสลิม ไม่ทานหมูและแอลกอฮอล์', zh: '我是穆斯林，不吃猪肉，也不喝酒。', py: 'Wǒ shì Mùsīlín, bù chī zhūròu, yě bù hē jiǔ.', note: 'ยื่นหน้าจอนี้ให้พนักงานดูได้ทันทีเพื่อป้องกันการปนเปื้อน' },
+  { id: 'hm3', tab: 'halal_mosque', sub: 'halal', th: 'ใช้น้ำมันพืชผัดใช่ไหม ไม่ใช้น้ำมันหมูนะ?', zh: '是用植物油炒的吧，不是猪油对吗？', py: 'Shì yòng zhíwùyóu chǎo de ba, bú shì zhūyóu duì ma?', note: 'ร้านอาหารทั่วไปในจีนมักใช้น้ำมันหมู (猪油) ผัดผัก ควรถามย้ำเสมอ' },
+  { id: 'hm4', tab: 'halal_mosque', sub: 'halal', th: 'ตอนทำอาหารอย่าใส่เหล้าจีนปรุงรสนะ', zh: '做菜的时候别放料酒。', py: 'Zuòcài de shíhou bié fàng liàojiǔ.', note: '料酒 (liàojiǔ) คือเหล้าจีนสำหรับดับคาว นิยมใส่ในเมนูผัดและต้ม' },
+  { id: 'hm5', tab: 'halal_mosque', sub: 'halal', th: 'แถวนี้มีร้านก๋วยเตี๋ยวเนื้อหลานโจวไหม?', zh: '这附近有兰州拉面吗？', py: 'Zhè fùjìn yǒu Lánzhōu lāmiàn ma?', note: 'ร้านก๋วยเตี๋ยวเนื้อหลานโจวพบได้แทบทุกเมืองในจีน และเป็นอาหารฮาลาล' },
+  { id: 'hm6', tab: 'halal_mosque', sub: 'mosque', th: 'ขอถามหน่อย มัสยิดที่ใกล้ที่สุดไปทางไหน?', zh: '请问最近的清真寺怎么走？', py: 'Qǐngwèn zuìjìn de qīngzhēnsì zěnme zǒu?', note: '清真寺 (qīngzhēnsì) แปลว่า มัสยิด' },
+  { id: 'hm7', tab: 'halal_mosque', sub: 'mosque', th: 'ห้องอาบน้ำละหมาด (วุฎูอ์) อยู่ตรงไหน?', zh: '请问小净室（水房）在哪儿？', py: 'Qǐngwèn xiǎojìngshì (shuǐfáng) zài nǎr?', note: 'มุสลิมจีนเรียกการอาบน้ำละหมาดว่า 小净 (xiǎojìng)' },
+  { id: 'hm8', tab: 'halal_mosque', sub: 'mosque', th: 'ห้องละหมาดหญิงอยู่ทางไหน?', zh: '女礼拜殿在哪边？', py: 'Nǚ lǐbàidiàn zài nǎbiān?', note: 'มัสยิดใหญ่ในจีนมักแยกอาคารหรือโซนละหมาดหญิงชัดเจน' },
+  { id: 'hm9', tab: 'halal_mosque', sub: 'mosque', th: 'ขอใช้พื้นที่เงียบๆ ละหมาดสัก 5 นาทีได้ไหม?', zh: '能借个安静的地方礼拜五分钟吗？', py: 'Néng jiè ge ānjìng de dìfang lǐbài wǔ fēnzhōng ma?', note: 'ใช้ขออนุญาตตามห้าง ร้านอาหารฮาลาล หรือห้องรับรอง' },
+  { id: 'hm10', tab: 'halal_mosque', sub: 'mosque', th: 'ละหมาดวันศุกร์ (ญุมอะห์) เริ่มกี่โมง?', zh: '主麻礼拜几点开始？', py: 'Zhǔmá lǐbài jǐ diǎn kāishǐ?', note: '主麻 (Zhǔmá) ทับศัพท์คำว่า ญุมอะห์' },
+
+  // --- 2. CAFE & FOOD ---
+  { id: 'cf1', tab: 'cafe_food', sub: 'cafe', th: 'เอาชานมไข่มุก 1 แก้ว / อเมริกาโน่เย็น / ลาเต้ร้อน', zh: '来一杯珍珠奶茶 / 一杯冰美式 / 一杯热拿铁', py: 'Lái yì bēi zhēnzhū nǎichá / bīng Měishì / rè Nátiě', note: 'ใช้คำว่า 来一杯... (Lái yì bēi...) เป็นธรรมชาติกว่า 我想要' },
+  { id: 'cf2', tab: 'cafe_food', sub: 'cafe', th: 'หวาน 30% / หวาน 50% / ไม่หวานเลย', zh: '三分糖 / 半糖 / 不另外加糖', py: 'Sānfēn táng / Bàntáng / Bú lìngwài jiātáng', note: 'ตามร้านชานมจีน (เช่น Heytea, Chagee) ใช้คำว่า 不另外加糖 สำหรับไม่เติมน้ำตาลเพิ่ม' },
+  { id: 'cf3', tab: 'cafe_food', sub: 'cafe', th: 'น้ำแข็งน้อย / ไม่ใส่น้ำแข็ง / ทานร้านหรือกลับบ้าน', zh: '少冰 / 去冰 / 堂食还是打包？', py: 'Shǎo bīng / Qù bīng / Tángshí háishi dǎbāo?', note: 'พนักงานมักถามว่า 堂食还是打包 (ทานนี่หรือกลับบ้าน)' },
+  { id: 'cf4', tab: 'cafe_food', sub: 'cafe', th: 'รหัส Wi-Fi ของร้านคืออะไร?', zh: '店里的 Wi-Fi 密码是多少？', py: 'Diànlǐ de Wi-Fi mìmǎ shì duōshǎo?', note: '密码 (mìmǎ) แปลว่า รหัสผ่าน' },
+  { id: 'cf5', tab: 'cafe_food', sub: 'food', th: 'ขอโทษครับ/คะ สแกนสั่งอาหารยังไง?', zh: '你好，怎么扫码点餐？', py: 'Nǐ hǎo, zěnme sǎomǎ diǎncān?', note: 'ร้านอาหารในจีน 90% ใช้สแกน QR Code บนโต๊ะผ่าน Alipay/WeChat เพื่อดูรูปและสั่งอาหาร' },
+  { id: 'cf6', tab: 'cafe_food', sub: 'food', th: 'ไม่เผ็ด / เผ็ดน้อย / ไม่ใส่ผักชี', zh: '不要辣 / 微辣 / 不要香菜', py: 'Bú yào là / Wēi là / Bú yào xiāngcài', note: 'ถ้าไปเฉิงตูหรือฉงชิ่ง คำว่า 微辣 (เผ็ดน้อย) อาจยังเผ็ดอยู่ แนะนำ 免辣 (ไม่ใส่พริก)' },
+  { id: 'cf7', tab: 'cafe_food', sub: 'food', th: 'ขอข้าวสวย 2 ชาม และน้ำเย็น 2 แก้ว', zh: '来两碗米饭，再加两杯冰水。', py: 'Lái liǎng wǎn mǐfàn, zài jiā liǎng bēi bīngshuǐ.', note: 'ปกติร้านจีนจะเสิร์ฟน้ำอุ่นฟรี หากต้องการน้ำเย็นต้องสั่ง 冰水 (bīngshuǐ)' },
+  { id: 'cf8', tab: 'cafe_food', sub: 'food', th: 'นี่คือเนื้ออะไร? (ไก่ / วัว / แพะ)', zh: '这是什么肉？（鸡肉 / 牛肉 / 羊肉）', py: 'Zhè shì shénme ròu? (Jīròu / Niúròu / Yángròu)', note: 'คำศัพท์เช็กชนิดเนื้อสัตว์ก่อนสั่ง' },
+  { id: 'cf9', tab: 'cafe_food', sub: 'food', th: 'รบกวนขอช้อนหน่อย / เช็กบิลด้วยครับ', zh: '麻烦拿个勺子 / 买单', py: 'Máfan ná ge sháozi / Mǎidān', note: 'คนจีนนิยมใช้ตะเกียบ หากต้องการช้อนให้ขอ 勺子 (sháozi)' },
+
+  // --- 3. TRAVEL & STAY ---
+  { id: 'ts1', tab: 'travel_stay', sub: 'airport', th: 'นี่พาสปอร์ตกับบอร์ดดิ้งพาสของฉัน (ยื่นเช็กอิน)', zh: '给，这是我的护照和登机牌。', py: 'Gěi, zhè shì wǒ de hùzhào hé dēngjīpái.', note: 'สั้น กระชับ ใช้ยื่นให้เจ้าหน้าที่เคาน์เตอร์เช็กอินหรือหน้าเกท' },
+  { id: 'ts2', tab: 'travel_stay', sub: 'airport', th: 'ฉันเช็กอินออนไลน์แล้ว มีกระเป๋าโหลด 2 ใบ', zh: '我在网上值机了，有两件托运行李。', py: 'Wǒ zài wǎngshàng zhíjī le, yǒu liǎng jiàn tuōyùn xíngli.', note: '托运行李 = กระเป๋าโหลดใต้เครื่อง / 随身行李 = กระเป๋าถือขึ้นเครื่อง' },
+  { id: 'ts3', tab: 'travel_stay', sub: 'airport', th: 'ช่วยจัดที่นั่งริมหน้าต่าง / ริมทางเดินให้หน่อยได้ไหม?', zh: '能帮我安排靠窗 / 靠过道的座位吗？', py: 'Néng bāng wǒ ānpái kàochuāng / kàoguòdào de zuòwèi ma?', note: '靠窗 (kàochuāng) = ริมหน้าต่าง / 靠过道 (kàoguòdào) = ริมทางเดิน' },
+  { id: 'ts4', tab: 'travel_stay', sub: 'airport', th: 'เทอร์มินอลไหน / เกทขึ้นเครื่องไปทางไหน?', zh: '在哪个航站楼？/ 登机口怎么走？', py: 'Zài nǎge hángzhànlóu? / Dēngjīkǒu zěnme zǒu?', note: '航站楼 (hángzhànlóu) = เทอร์มินอล / 登机口 (dēngjīkǒu) = เกท' },
+  { id: 'ts5', tab: 'travel_stay', sub: 'train_taxi', th: 'ช่องบริการเจ้าหน้าที่ (ใช้พาสปอร์ตขึ้นรถไฟความเร็วสูง)', zh: '走人工通道（拿护照进站）', py: 'Zǒu réngōng tōngdào (ná hùzhào jìnzhàn)', note: 'นักท่องเที่ยวต่างชาติใช้พาสปอร์ตเข้าชานชลาที่ช่อง 人工通道 (ช่องเจ้าหน้าที่) ไม่ต้องใช้ตั๋วกระดาษ' },
+  { id: 'ts6', tab: 'travel_stay', sub: 'train_taxi', th: 'สถานีรถไฟใต้ดิน / รถไฟความเร็วสูงที่ใกล้ที่สุดไปทางไหน?', zh: '最近的地铁站 / 高铁站怎么走？', py: 'Zuìjìn de dìtiězhàn / gāotiězhàn zěnme zǒu?', note: '地铁站 = รถไฟใต้ดิน / 高铁站 = รถไฟความเร็วสูง' },
+  { id: 'ts7', tab: 'travel_stay', sub: 'train_taxi', th: 'พี่คนขับ รบกวนไปส่งที่โรงแรมนี้หน่อย', zh: '师傅，麻烦去这个酒店。', py: 'Shīfu, máfan qù zhège jiǔdiàn.', note: 'เรียกคนขับรถว่า 师傅 (shīfu) แล้วเปิดแผนที่ให้ดู' },
+  { id: 'ts8', tab: 'travel_stay', sub: 'train_taxi', th: 'เลขท้ายเบอร์โทรศัพท์ 4 ตัวคือ XXXX (ยืนยันขึ้นรถ DiDi)', zh: '手机尾号是 XXXX。', py: 'Shǒujī wěihào shì XXXX.', note: 'เมื่อขึ้นรถ DiDi คนขับจะถามเลขท้าย 4 ตัวของเบอร์โทรที่ผูกกับแอป' },
+  { id: 'ts9', tab: 'travel_stay', sub: 'hotel', th: 'มาเช็กอิน จองผ่านแอปไว้แล้ว / ขอฝากกระเป๋าก่อนได้ไหม?', zh: '我办入住，网上订好了。/ 能先寄存行李吗？', py: 'Wǒ bàn rùzhù, wǎngshàng dìnghǎo le. / Néng xiān jìcún xíngli ma?', note: '办理入住 = เช็กอินโรงแรม / 寄存行李 = ฝากกระเป๋า' },
+  { id: 'ts10', tab: 'travel_stay', sub: 'hotel', th: 'ตรงไป / เลี้ยวซ้าย / เลี้ยวขวา / อยู่ตรงข้าม', zh: '一直走 / 左转 / 右转 / 在对面', py: 'Yìzhí zǒu / Zuǒ zhuǎn / Yòu zhuǎn / Zài duìmiàn', note: 'คำบอกทิศทางพื้นฐานเวลาฟังคนจีนอธิบายทาง' },
+
+  // --- 4. SHOP & GENERAL ---
+  { id: 'sg1', tab: 'shop_general', sub: 'shop', th: 'อันนี้ราคาเท่าไหร่ / ลดหน่อยได้ไหม?', zh: '这个多少钱？/ 能便宜一点吗？', py: 'Zhège duōshǎo qián? / Néng piányi yìdiǎn ma?', note: 'ใช้ต่อราคาตามตลาดนัดหรือร้านขายของฝาก' },
+  { id: 'sg2', tab: 'shop_general', sub: 'shop', th: 'ครึ่งกิโล (1 จิน) เท่าไหร่ / ช่วยชั่งให้หน่อย', zh: '一斤多少钱？/ 帮我称一下。', py: 'Yì jīn duōshǎo qián? / Bāng wǒ chēng yíxià.', note: 'ที่จีนขายผลไม้/ของชั่งน้ำหนักเป็น 斤 (jīn = 500 กรัม / ครึ่งกิโลกรัม)' },
+  { id: 'sg3', tab: 'shop_general', sub: 'shop', th: 'ขอลองใส่ได้ไหม / มีสีอื่นหรือไซส์ใหญ่กว่านี้ไหม?', zh: '可以试穿吗？/ 有别的颜色或大一点的码吗？', py: 'Kěyǐ shìchuān ma? / Yǒu biéde yánsè huò dà yìdiǎn de mǎ ma?', note: '试穿 = ลองเสื้อผ้า / 试戴 = ลองหมวกหรือแว่นตา' },
+  { id: 'sg4', tab: 'shop_general', sub: 'shop', th: 'ฉันสแกน QR คุณ หรือ คุณสแกนบาร์โค้ดฉัน?', zh: '我扫你，还是你扫我？', py: 'Wǒ sǎo nǐ, háishi nǐ sǎo wǒ?', note: 'ประโยคฮิตติดปากเวลาจ่ายเงินผ่าน Alipay / WeChat Pay ในจีน' },
+  { id: 'sg5', tab: 'shop_general', sub: 'shop', th: 'จ่ายผ่าน Alipay / WeChat ได้ไหม / ขอถุงหน่อย', zh: '可以用支付宝或微信吗？/ 麻烦给个袋子。', py: 'Kěyǐ yòng Zhīfùbǎo huò Wēixìn ma? / Máfan gěi ge dàizi.', note: 'ถุงพลาสติกในจีนมักคิดเงินเพิ่มใบละ 0.2 - 1 หยวน' },
+  { id: 'sg6', tab: 'shop_general', sub: 'photo_wc', th: 'ช่วยถ่ายรูปให้พวกเราหน่อยได้ไหม / กดปุ่มนี้ถ่ายอีกรูปนะ', zh: '能帮我们拍张照吗？/ 按这里再拍一张。', py: 'Néng bāng wǒmen pāi zhāng zhào ma? / Àn zhèlǐ zài pāi yì zhāng.', note: '按这里 (àn zhèlǐ) = กดตรงนี้ (ชี้ปุ่มชัตเตอร์บนจอมือถือ)' },
+  { id: 'sg7', tab: 'shop_general', sub: 'photo_wc', th: 'ขอโทษครับ/คะ ห้องน้ำอยู่ทางไหน / ข้างในมีทิชชู่ไหม?', zh: '请问洗手间在哪儿？/ 里面有纸吗？', py: 'Qǐngwèn xǐshǒujiān zài nǎr? / Lǐmiàn yǒu zhǐ ma?', note: 'คนจีนนิยมเรียกห้องน้ำว่า 洗手间 (xǐshǒujiān) หรือ 卫生间 และควรพกทิชชู่ติดตัวเสมอ' },
+  { id: 'sg8', tab: 'shop_general', sub: 'survival', th: 'ฉันเป็นคนไทย พูดจีนไม่ได้ รบกวนพิมพ์ในแอปแปลหน่อย', zh: '我是泰国人，不会说中文，麻烦在翻译软件里打字。', py: 'Wǒ shì Tàiguórén, bú huì shuō Zhōngwén, máfan zài fānyì ruǎnjiàn lǐ dǎzì.', note: 'ยื่นให้คนท้องถิ่นอ่านเวลาต้องการสื่อสารเรื่องซับซ้อน' },
+  { id: 'sg9', tab: 'shop_general', sub: 'survival', th: 'แถวนี้มีร้านขายยา / โรงพยาบาลอยู่ใกล้ๆ ไหม?', zh: '这附近有药店 / 医院吗？', py: 'Zhè fùjìn yǒu yàodiàn / yīyuàn ma?', note: '药店 (yàodiàn) = ร้านขายยา / 医院 (yīyuàn) = โรงพยาบาล' },
+  { id: 'sg10', tab: 'shop_general', sub: 'survival', th: 'สี: ดำ / ขาว / แดง / ฟ้า / เขียว / เหลือง / เทา / ชมพู', zh: '黑色 / 白色 / 红色 / 蓝色 / 绿色 / 黄色 / 灰色 / 粉色', py: 'Hēisè / Báisè / Hóngsè / Lánsè / Lǜsè / Huángsè / Huīsè / Fěnsè', note: 'คำศัพท์หมวดสีพื้นฐานสำหรับเลือกซื้อของหรือแจ้งลักษณะกระเป๋าเดินทาง' }
+];
+
+// ==========================================
+// 2. PWA MANIFEST, PNG ICON GENERATOR & SERVICE WORKER
+// ==========================================
+let deferredPrompt = null;
+
+function generateAppIcons() {
+  // Generate crisp high-res PNG icons dynamically via Canvas so iOS & Android always show icon + app name automatically
+  const makePng = (size) => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Rounded dark slate gradient background
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle emerald accent badge dot
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(size * 0.78, size * 0.24, size * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Center Chinese character "中"
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(size * 0.5)}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('中', size / 2, size * 0.53);
+
+      return canvas.toDataURL('image/png');
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const png180 = makePng(180);
+  const png512 = makePng(512);
+  const svgFallback = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f172a"/><text x="256" y="330" font-family="sans-serif" font-weight="900" font-size="240" fill="#ffffff" text-anchor="middle">中</text></svg>`
+  );
+
+  // Set Favicon & Apple Touch Icon
+  const appleIcon = document.createElement('link');
+  appleIcon.rel = 'apple-touch-icon';
+  appleIcon.sizes = '180x180';
+  appleIcon.href = png180 || svgFallback;
+  document.head.appendChild(appleIcon);
+
+  const favIcon = document.createElement('link');
+  favIcon.rel = 'icon';
+  favIcon.type = 'image/png';
+  favIcon.href = png180 || svgFallback;
+  document.head.appendChild(favIcon);
+
+  return {
+    icon192: png180 || svgFallback,
+    icon512: png512 || svgFallback,
+    type: png512 ? 'image/png' : 'image/svg+xml'
+  };
+}
+
+function initPWA() {
+  const icons = generateAppIcons();
+
+  // Attach dynamic manifest with explicit app name & icons (works when hosted over http/https)
+  if (window.location.protocol.startsWith('http')) {
+    const manifestObj = {
+      name: 'เที่ยวจีนไม่ง้อล่าม',
+      short_name: 'เที่ยวจีนไม่ง้อล่าม',
+      description: 'Cheatsheet ภาษาจีนเพื่อการท่องเที่ยว อาหารฮาลาล มัสยิด คาเฟ่ และเดินทาง',
+      start_url: window.location.href,
+      display: 'standalone',
+      background_color: '#ffffff',
+      theme_color: '#0f172a',
+      icons: [
+        { src: icons.icon192, sizes: '192x192', type: icons.type, purpose: 'any maskable' },
+        { src: icons.icon512, sizes: '512x512', type: icons.type, purpose: 'any maskable' }
+      ]
+    };
+
+    try {
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE = 'china-travel-pwa-v3.1';
+        self.addEventListener('install', e => {
+          self.skipWaiting();
+          e.waitUntil(
+            caches.open(CACHE).then(c => c.addAll([self.location.href]).catch(() => {}))
+          );
+        });
+        self.addEventListener('activate', e => {
+          e.waitUntil(
+            caches.keys().then(keys => Promise.all(
+              keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+            )).then(() => self.clients.claim())
+          );
+        });
+        self.addEventListener('fetch', e => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            fetch(e.request).then(res => {
+              if (res && res.status === 200) {
+                const copy = res.clone();
+                caches.open(CACHE).then(c => c.put(e.request, copy));
+              }
+              return res;
+            }).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      try {
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      } catch (e) {}
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('nativeInstallBox').classList.remove('hidden');
+  });
+
+  window.addEventListener('online', () => {
+    updateNetworkBadge();
+    showToast('🌐 ออนไลน์ · ซิงค์ข้อมูลอัตโนมัติแล้ว');
+  });
+  window.addEventListener('offline', () => {
+    updateNetworkBadge();
+    showToast('✈️ โหมดออฟไลน์ · ใช้งานได้ปกติ');
+  });
+  updateNetworkBadge();
+}
+
+function updateNetworkBadge() {
+  const statusText = document.getElementById('offlineStatusText');
+  const statusDot = document.getElementById('offlineDot');
+  if (navigator.onLine) {
+    statusText.textContent = 'v3.1 · Auto-Save';
+    statusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+  } else {
+    statusText.textContent = 'v3.1 · ออฟไลน์';
+    statusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+  }
+}
+
+async function handleInstallClick() {
+  // Trigger native install prompt directly if supported by Chrome/Android
+  if (deferredPrompt) {
+    await triggerNativeInstall();
+    return;
+  }
+  openInstallModal();
+}
+
+function openInstallModal() {
+  document.getElementById('installModal').classList.remove('hidden');
+  document.getElementById('installModal').classList.add('flex');
+}
+
+function closeInstallModal() {
+  document.getElementById('installModal').classList.add('hidden');
+  document.getElementById('installModal').classList.remove('flex');
+}
+
+async function triggerNativeInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    deferredPrompt = null;
+    closeInstallModal();
+    showToast('ติดตั้ง "เที่ยวจีนไม่ง้อล่าม" เรียบร้อย!');
+  }
+}
+
+// ==========================================
+// 3. 4-LAYER HYBRID PERSISTENCE + URL HASH SYNC (v3.1)
+// ==========================================
+const FAV_STORAGE_KEY = 'china_cheatsheet_favs_v3_1';
+
+let currentTab = 'halal_mosque';
+let currentSub = 'all';
+let searchQuery = '';
+let favOnly = false;
+let speechRate = 1.0;
+let modalZhText = '';
+let favorites = [];
+let persistentStorageAvailable = true;
+
+function parseHashFavorites() {
+  try {
+    const hash = window.location.hash || '';
+    const match = hash.match(/fav=([a-zA-Z0-9_,]*)/);
+    if (!match) return null;
+    if (!match[1]) return [];
+    return match[1].split(',').filter(Boolean);
+  } catch (e) {
+    return null;
+  }
+}
+
+function syncHashFavorites(favList) {
+  try {
+    const newHash = favList.length > 0 ? `#fav=${favList.join(',')}` : '';
+    const cleanUrl = window.location.pathname + window.location.search + newHash;
+    window.history.replaceState(null, '', cleanUrl);
+  } catch (e) {}
+}
+
+function writeCookieFavorites(jsonStr) {
+  try {
+    const expires = new Date(Date.now() + 365 * 864e5).toUTCString();
+    document.cookie = `${FAV_STORAGE_KEY}=${encodeURIComponent(jsonStr)}; expires=${expires}; path=/; SameSite=Lax`;
+  } catch (e) {}
+}
+
+function readCookieFavorites() {
+  try {
+    const parts = document.cookie.split('; ');
+    for (const part of parts) {
+      if (part.startsWith(FAV_STORAGE_KEY + '=')) {
+        const val = decodeURIComponent(part.split('=')[1]);
+        const parsed = JSON.parse(val);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function openFavDB() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+    const req = indexedDB.open('ChinaCheatsheetDB_v3_1', 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('kv')) {
+        db.createObjectStore('kv');
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openFavDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (e) {
+    return false;
+  }
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openFavDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('kv', 'readonly');
+      const req = tx.objectStore('kv').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(undefined);
+    });
+  } catch (e) {
+    return undefined;
+  }
+}
+
+async function loadFavorites() {
+  let loaded = null;
+
+  // 1. Highest priority: URL Hash (#fav=...) — survives file://, iOS Safari, Android & Home Screen shortcuts
+  const hashFavs = parseHashFavorites();
+  if (hashFavs !== null) {
+    loaded = hashFavs;
+  }
+
+  // 2. Primary Web Storage: localStorage
+  if (loaded === null) {
+    try {
+      const raw = localStorage.getItem(FAV_STORAGE_KEY);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) loaded = parsed;
+      }
+    } catch (e) {
+      persistentStorageAvailable = false;
+    }
+  }
+
+  // 3. Secondary: IndexedDB
+  if (loaded === null) {
+    const idbVal = await idbGet(FAV_STORAGE_KEY);
+    if (Array.isArray(idbVal)) {
+      loaded = idbVal;
+    }
+  }
+
+  // 4. Tertiary: Cookie fallback
+  if (loaded === null) {
+    const cookieVal = readCookieFavorites();
+    if (Array.isArray(cookieVal)) {
+      loaded = cookieVal;
+    }
+  }
+
+  // Default is ALWAYS empty [] (0 items)
+  const validIds = new Set(PHRASES.map(p => p.id));
+  favorites = Array.isArray(loaded)
+    ? Array.from(new Set(loaded.filter(id => validIds.has(id))))
+    : [];
+
+  await saveFavorites(true);
+  updateFavCounters();
+  checkStorageHealth();
+}
+
+async function saveFavorites(silent = false) {
+  const jsonStr = JSON.stringify(favorites);
+  let lsOk = false;
+
+  // Layer 1: URL Hash Sync (works everywhere including file:// and PWA shortcuts)
+  syncHashFavorites(favorites);
+
+  // Layer 2: localStorage
+  try {
+    localStorage.setItem(FAV_STORAGE_KEY, jsonStr);
+    lsOk = (localStorage.getItem(FAV_STORAGE_KEY) === jsonStr);
+  } catch (e) {
+    lsOk = false;
+  }
+
+  // Layer 3: IndexedDB
+  const idbOk = await idbSet(FAV_STORAGE_KEY, favorites);
+
+  // Layer 4: Cookie
+  writeCookieFavorites(jsonStr);
+
+  persistentStorageAvailable = (lsOk || idbOk);
+  updateFavCounters();
+  if (!silent) checkStorageHealth();
+}
+
+function checkStorageHealth() {
+  const banner = document.getElementById('storageWarningBanner');
+  if (!persistentStorageAvailable && window.location.protocol === 'file:') {
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function updateFavCounters() {
+  const countEl = document.getElementById('favCountText');
+  if (countEl) countEl.textContent = favorites.length;
+}
+
+async function toggleFavorite(id, btnEl) {
+  const exists = favorites.includes(id);
+  if (exists) {
+    favorites = favorites.filter(x => x !== id);
+    showToast(`นำออกจากรายการโปรดแล้ว (เหลือ ${favorites.length})`);
+  } else {
+    favorites.push(id);
+    showToast(`บันทึกแล้ว ✓ รายการโปรด (${favorites.length})`);
+  }
+  await saveFavorites();
+  renderCards();
+  if (btnEl) {
+    const newBtn = document.querySelector(`[data-fav-btn="${id}"]`);
+    if (newBtn) newBtn.classList.add('star-pop');
+  }
+}
+
+function toggleFavFilter() {
+  favOnly = !favOnly;
+  const btn = document.getElementById('favFilterBtn');
+  const icon = document.getElementById('favFilterIcon');
+  if (favOnly) {
+    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5 shrink-0';
+    icon.textContent = '⭐';
+  } else {
+    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0';
+    icon.textContent = '☆';
+  }
+  renderCards();
+}
+
+function switchMainTab(tabId) {
+  currentTab = tabId;
+  currentSub = 'all';
+
+  // Stop camera if leaving camera tab
+  if (tabId !== 'camera' && cameraStream) {
+    stopCameraStream();
+  }
+
+  // Update Bottom Tab Bar active state
+  const allTabs = ['halal_mosque', 'cafe_food', 'travel_stay', 'shop_general', 'camera'];
+  allTabs.forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (t === tabId) {
+      el.className = t === 'halal_mosque'
+        ? 'flex flex-col items-center justify-center py-1 rounded-xl text-emerald-700 bg-emerald-50 font-extrabold transition'
+        : 'flex flex-col items-center justify-center py-1 rounded-xl text-slate-900 bg-slate-100 font-extrabold transition';
+    } else {
+      el.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-700 font-bold transition';
+    }
+  });
+
+  if (tabId === 'camera') {
+    document.getElementById('phraseSearchArea').classList.add('hidden');
+    document.getElementById('phrasesView').classList.add('hidden');
+    document.getElementById('cameraView').classList.remove('hidden');
+  } else {
+    document.getElementById('phraseSearchArea').classList.remove('hidden');
+    document.getElementById('phrasesView').classList.remove('hidden');
+    document.getElementById('cameraView').classList.add('hidden');
+    renderSubFilters();
+    renderCards();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderSubFilters() {
+  const subs = TAB_CONFIG[currentTab].subFilters;
+  const container = document.getElementById('subFilterContainer');
+  container.innerHTML = subs.map(s => {
+    const active = s.id === currentSub;
+    const cls = active
+      ? 'bg-slate-900 text-white font-bold'
+      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold';
+    return `<button onclick="selectSubFilter('${s.id}')" class="shrink-0 px-3 py-1 rounded-full text-xs transition ${cls}">${s.label}</button>`;
+  }).join('');
+}
+
+function selectSubFilter(subId) {
+  currentSub = subId;
+  renderSubFilters();
+  renderCards();
+}
+
+function getFilteredPhrases() {
+  const q = searchQuery.trim().toLowerCase();
+  return PHRASES.filter(item => {
+    // If searching globally across all tabs or filtering within current tab
+    const matchTab = q ? true : (item.tab === currentTab);
+    const matchSub = q ? true : (currentSub === 'all' || item.sub === currentSub);
+    const matchFav = !favOnly || favorites.includes(item.id);
+    const matchQ = !q ||
+      item.th.toLowerCase().includes(q) ||
+      item.zh.toLowerCase().includes(q) ||
+      item.py.toLowerCase().includes(q) ||
+      (item.note && item.note.toLowerCase().includes(q));
+    return matchTab && matchSub && matchFav && matchQ;
+  });
+}
+
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  const list = getFilteredPhrases();
+
+  if (list.length === 0) {
+    if (favOnly && favorites.length === 0) {
+      container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200/70 shadow-2xs">
+        <p class="text-3xl mb-2">⭐</p>
+        <p class="text-sm font-extrabold text-slate-800">ยังไม่มีรายการโปรด (0 รายการ)</p>
+        <p class="text-xs text-slate-500 mt-1">แตะรูปดาว ☆ ที่มุมขวาของการ์ดเพื่อบันทึกคำที่ใช้บ่อย</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button onclick="toggleFavFilter()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">ดูคำศัพท์ทั้งหมด</button>
+          <button onclick="promptRestoreFavorites()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📥 วางรหัสกู้คืน</button>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-4 leading-relaxed">หมายเหตุ: หากเปิดผ่านหน้าต่าง Preview ชั่วคราว เบราว์เซอร์จะจำกัดการเขียนความจำถาวร แนะนำให้ดาวน์โหลดไฟล์ .html ไปเปิดใน Safari / Chrome</p>
+      </div>`;
+      return;
+    }
+    container.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200/70 shadow-2xs">
+      <p class="text-3xl mb-2">🔍</p>
+      <p class="text-sm font-bold text-slate-700">ไม่พบประโยคที่ตรงกับเงื่อนไข</p>
+      <p class="text-xs text-slate-400 mt-1">ลองล้างคำค้นหาหรือปิดตัวกรองรายการโปรด</p>
+    </div>`;
+    return;
+  }
+
+  const pyThemeMap = {
+    halal_mosque: 'text-emerald-700 bg-emerald-50/90 border-emerald-200/60',
+    cafe_food: 'text-amber-800 bg-amber-50/90 border-amber-200/60',
+    travel_stay: 'text-sky-700 bg-sky-50/90 border-sky-200/60',
+    shop_general: 'text-violet-700 bg-violet-50/90 border-violet-200/60'
+  };
+
+  container.innerHTML = list.map(item => {
+    const isFav = favorites.includes(item.id);
+    const pyBadgeStyle = pyThemeMap[item.tab] || 'text-slate-600 bg-slate-100 border-slate-200/60';
+
+    return `
+      <article class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.025)] hover:border-slate-300 transition">
+        <!-- Top Row: Thai Meaning + Quick Action Buttons -->
+        <div class="flex items-start justify-between gap-2.5">
+          <p class="text-sm font-bold text-slate-600 leading-snug pt-0.5">${item.th}</p>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-fav-btn="${item.id}" onclick="toggleFavorite('${item.id}', this)" title="รายการโปรด"
+              class="w-8 h-8 rounded-xl flex items-center justify-center text-base transition active:scale-90 ${isFav ? 'text-amber-500 bg-amber-50 border border-amber-200/70' : 'text-slate-300 hover:text-amber-500 hover:bg-slate-50'}">
+              ${isFav ? '⭐' : '☆'}
+            </button>
+            <button onclick="speakText('${esc(item.zh)}')" title="ฟังเสียง"
+              class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-90 text-slate-700 text-xs font-bold flex items-center justify-center transition">
+              🔊
+            </button>
+            <button onclick="copyOnePhrase('${esc(item.zh)}', '${esc(item.py)}', '${esc(item.th)}')" title="คัดลอก"
+              class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-90 text-slate-700 text-xs font-bold flex items-center justify-center transition">
+              📋
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Visual Focus: Large Chinese + Color-Coded Pinyin -->
+        <div onclick="openFullscreenModal('${esc(TAB_CONFIG[item.tab].label)}', '${esc(item.th)}', '${esc(item.zh)}', '${esc(item.py)}')"
+          class="mt-2.5 cursor-pointer group">
+          <p class="zh-font text-[26px] sm:text-[28px] font-black text-slate-900 leading-snug tracking-tight group-hover:text-slate-700 transition">${item.zh}</p>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <span class="inline-block text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg border ${pyBadgeStyle}">${item.py}</span>
+            <span class="text-[11px] font-bold text-slate-400 group-hover:text-slate-800 shrink-0 transition">ขยายให้คนจีนอ่าน ↗</span>
+          </div>
+        </div>
+
+        ${item.note ? `<div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-1.5 text-[11px] text-slate-500 leading-relaxed">
+          <span class="shrink-0">💡</span>
+          <span>${item.note}</span>
+        </div>` : ''}
+      </article>
+    `;
+  }).join('');
+}
+
+function esc(str) {
+  return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function clearSearch() {
+  searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('clearSearchBtn').classList.add('hidden');
+  renderCards();
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+  renderCards();
+});
+
+// ==========================================
+// 4. CAMERA TRANSLATOR & PHOTO CAPTURE
+// ==========================================
+let cameraStream = null;
+let capturedDataUrl = null;
+
+async function toggleCamera() {
+  if (cameraStream) {
+    stopCameraStream();
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+    const video = document.getElementById('cameraVideo');
+    video.srcObject = cameraStream;
+    video.classList.remove('hidden');
+    document.getElementById('capturedImage').classList.add('hidden');
+    document.getElementById('cameraPlaceholder').classList.add('hidden');
+    document.getElementById('cameraGuide').classList.remove('hidden');
+    document.getElementById('captureControls').classList.remove('hidden');
+    document.getElementById('postCaptureControls').classList.add('hidden');
+    document.getElementById('toggleCamText').textContent = 'ปิดกล้อง';
+  } catch (err) {
+    showToast('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์กล้องหรือเลือกรูปในเครื่อง');
+  }
+}
+
+function stopCameraStream() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+  document.getElementById('cameraVideo').classList.add('hidden');
+  document.getElementById('cameraGuide').classList.add('hidden');
+  document.getElementById('captureControls').classList.add('hidden');
+  document.getElementById('toggleCamText').textContent = 'เปิดกล้อง';
+  if (!capturedDataUrl) {
+    document.getElementById('cameraPlaceholder').classList.remove('hidden');
+  }
+}
+
+function capturePhoto() {
+  const video = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('captureCanvas');
+  if (!video.videoWidth) return;
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  capturedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+  const img = document.getElementById('capturedImage');
+  img.src = capturedDataUrl;
+  img.classList.remove('hidden');
+
+  stopCameraStream();
+  document.getElementById('cameraPlaceholder').classList.add('hidden');
+  document.getElementById('postCaptureControls').classList.remove('hidden');
+  showToast('ถ่ายภาพเก็บไว้แล้ว สามารถบันทึกหรือส่งแปลได้ทันที');
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    capturedDataUrl = e.target.result;
+    stopCameraStream();
+    const img = document.getElementById('capturedImage');
+    img.src = capturedDataUrl;
+    img.classList.remove('hidden');
+    document.getElementById('cameraPlaceholder').classList.add('hidden');
+    document.getElementById('postCaptureControls').classList.remove('hidden');
+    showToast('โหลดรูปภาพเรียบร้อยแล้ว');
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadCapturedPhoto() {
+  if (!capturedDataUrl) return;
+  const a = document.createElement('a');
+  a.href = capturedDataUrl;
+  a.download = `china-sign-${Date.now()}.jpg`;
+  a.click();
+  showToast('บันทึกรูปภาพลงเครื่องแล้ว');
+}
+
+function resetCameraState() {
+  capturedDataUrl = null;
+  document.getElementById('capturedImage').classList.add('hidden');
+  document.getElementById('postCaptureControls').classList.add('hidden');
+  document.getElementById('cameraPlaceholder').classList.remove('hidden');
+  toggleCamera();
+}
+
+// ==========================================
+// 5. SPEECH, FULLSCREEN MODAL & SHARE
+// ==========================================
+function toggleSpeechSpeed() {
+  speechRate = speechRate === 1.0 ? 0.65 : 1.0;
+  document.getElementById('speedLabel').textContent = speechRate === 1.0 ? '1.0x' : '0.65x';
+  showToast(speechRate === 1.0 ? 'ความเร็วเสียง: ปกติ (1.0x)' : 'ความเร็วเสียง: ช้าชัด (0.65x)');
+}
+
+function speakText(zh, rateOverride = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('อุปกรณ์นี้ไม่รองรับเสียงอ่านอัตโนมัติ');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const clean = zh.split('/')[0].replace(/（.*?）/g, '').replace(/\(.*?\)/g, '');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'zh-CN';
+  u.rate = rateOverride || speechRate;
+  window.speechSynthesis.speak(u);
+}
+
+function openFullscreenModal(badge, th, zh, py) {
+  modalZhText = zh;
+  document.getElementById('modalBadge').textContent = badge;
+  document.getElementById('modalTh').textContent = th;
+  document.getElementById('modalZh').textContent = zh;
+  document.getElementById('modalPy').textContent = py;
+  document.getElementById('showModal').classList.remove('hidden');
+  document.getElementById('showModal').classList.add('flex');
+}
+
+function closeFullscreenModal() {
+  document.getElementById('showModal').classList.add('hidden');
+  document.getElementById('showModal').classList.remove('flex');
+}
+
+function speakModalText(rate) {
+  if (modalZhText) speakText(modalZhText, rate);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('opacity-0');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+}
+
+function copyToClipboard(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function copyOnePhrase(zh, py, th) {
+  copyToClipboard(`${zh}\n(${py})\n${th}`, 'คัดลอกประโยคแล้ว');
+}
+
+function shareCurrentView() {
+  const list = currentTab === 'camera' ? PHRASES : getFilteredPhrases();
+  const title = currentTab === 'camera'
+    ? 'Cheatsheet ภาษาจีนเพื่อการท่องเที่ยว'
+    : `Cheatsheet ภาษาจีน: ${TAB_CONFIG[currentTab].label}`;
+  let text = `🇨🇳 ${title}\n(ภาษาพูดจริงในจีนแผ่นดินใหญ่)\n\n`;
+  list.forEach(p => { text += `• ${p.th}\n  ${p.zh} (${p.py})\n`; });
+  if (favorites.length > 0) {
+    text += `\n⭐ รหัสรายการโปรดของฉัน: #fav=${favorites.join(',')}`;
+  }
+
+  const shareUrl = window.location.href;
+  if (navigator.share) {
+    navigator.share({
+      title: 'เที่ยวจีนไม่ง้อล่าม',
+      text: text.trim(),
+      url: shareUrl.startsWith('http') ? shareUrl : undefined
+    }).catch(() => {});
+  } else {
+    copyToClipboard(text.trim(), 'คัดลอกชุดประโยคพร้อมรหัสรายการโปรดแล้ว!');
+  }
+}
+
+async function promptRestoreFavorites() {
+  const raw = window.prompt('วางรหัสรายการโปรด (เช่น hm1,hm2,cf1 หรือ #fav=hm1,hm2):');
+  if (!raw) return;
+  const cleaned = raw.replace(/^.*#fav=/, '').trim();
+  const validIds = new Set(PHRASES.map(p => p.id));
+  const restored = Array.from(new Set(cleaned.split(',').map(s => s.trim()).filter(id => validIds.has(id))));
+  if (restored.length === 0) {
+    showToast('ไม่พบรหัสรายการโปรดที่ถูกต้อง');
+    return;
+  }
+  favorites = restored;
+  await saveFavorites();
+  renderCards();
+  showToast(`กู้คืนรายการโปรด ${favorites.length} รายการเรียบร้อย!`);
+}
+
+// Initialize App
+initPWA();
+(async () => {
+  await loadFavorites();
+  switchMainTab('halal_mosque');
+})();
+</script>
+</body>
+</html>
